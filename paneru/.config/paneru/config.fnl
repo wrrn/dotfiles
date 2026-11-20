@@ -11,7 +11,9 @@
 ;; niri: layout { gaps 16 } -> 8px of padding on each side of every window.
 (local window-gap 8)
 
-(paneru.setup
+;; Passed to paneru.setup at the end of this file, once every keybinding is
+;; known; see the Moonlight window rule there.
+(local settings
  {
   ;; ── Global options ───────────────────────────────────────────────────────
    :options {:focus_follows_mouse true
@@ -176,49 +178,57 @@ left edge, vertically centred, at its current size."
 
 ;; ── Keybindings ──────────────────────────────────────────────────────────────
 
+;; Every chord bound below, in binding order.
+(local bound-chords [])
+
+(fn bind [chord handler]
+  "paneru.bind that also records the chord in bound-chords."
+  (table.insert bound-chords chord)
+  (paneru.bind chord handler))
+
 ;; Spawn ─────────────────────────────────────────────────────────────────────
 ;; Mod+T → ghostty. `open -n` starts a new Ghostty instance, as niri would.
-(paneru.bind "alt - t"
+(bind "alt - t"
              (fn [_ws] (paneru.exec "open" ["-na" "Ghostty"]) nil))
 
 ;; Focus ─────────────────────────────────────────────────────────────────────
 ;; Mod+H/L → focus-column-left/right
 ;; Mod+J/K → focus-window-or-workspace-down/up
-(paneru.bind "alt - h" "window focus west")
-(paneru.bind "alt - l" "window focus east")
-(paneru.bind "alt - j" "window virtualfocus south")
-(paneru.bind "alt - k" "window virtualfocus north")
+(bind "alt - h" "window focus west")
+(bind "alt - l" "window focus east")
+(bind "alt - j" "window virtualfocus south")
+(bind "alt - k" "window virtualfocus north")
 
 ;; Move ──────────────────────────────────────────────────────────────────────
 ;; Mod+Ctrl+H/L → move-column-left/right
 ;; Mod+Ctrl+J/K → move-window-down/up-or-to-workspace-down/up
-(paneru.bind "alt + ctrl - h" "window swap west")
-(paneru.bind "alt + ctrl - l" "window swap east")
-(paneru.bind "alt + ctrl - j" (move-window-or-to-workspace :south))
-(paneru.bind "alt + ctrl - k" (move-window-or-to-workspace :north))
+(bind "alt + ctrl - h" "window swap west")
+(bind "alt + ctrl - l" "window swap east")
+(bind "alt + ctrl - j" (move-window-or-to-workspace :south))
+(bind "alt + ctrl - k" (move-window-or-to-workspace :north))
 
 ;; Mod+Shift+Ctrl+H/L → consume-or-expel-window-left/right
-(paneru.bind "alt + shift + ctrl - h" (consume-or-expel :west))
-(paneru.bind "alt + shift + ctrl - l" (consume-or-expel :east))
+(bind "alt + shift + ctrl - h" (consume-or-expel :west))
+(bind "alt + shift + ctrl - l" (consume-or-expel :east))
 
 ;; Mod+Shift+Ctrl+J/K → move-column-to-workspace-down/up
 ;; Paneru moves windows, not columns: a stacked window moves on its own.
-(paneru.bind "alt + shift + ctrl - j" "window virtualmove south")
-(paneru.bind "alt + shift + ctrl - k" "window virtualmove north")
+(bind "alt + shift + ctrl - j" "window virtualmove south")
+(bind "alt + shift + ctrl - k" "window virtualmove north")
 
 ;; Monitors ──────────────────────────────────────────────────────────────────
 ;; Mod+U/I → focus-monitor-previous/next
-(paneru.bind "alt - u" (previous-display "mouse nextdisplay"))
-(paneru.bind "alt - i" "mouse nextdisplay")
+(bind "alt - u" (previous-display "mouse nextdisplay"))
+(bind "alt - i" "mouse nextdisplay")
 
 ;; Mod+Ctrl+U/I → move-window-to-monitor-previous/next
-(paneru.bind "alt + ctrl - u" (previous-display "window nextdisplay"))
-(paneru.bind "alt + ctrl - i" "window nextdisplay")
+(bind "alt + ctrl - u" (previous-display "window nextdisplay"))
+(bind "alt + ctrl - i" "window nextdisplay")
 
 ;; Mod+Shift+Ctrl+U/I → move-column-to-monitor-previous/next
 ;; Same as moving the window: a stacked window moves on its own.
-(paneru.bind "alt + shift + ctrl - u" (previous-display "window nextdisplay"))
-(paneru.bind "alt + shift + ctrl - i" "window nextdisplay")
+(bind "alt + shift + ctrl - u" (previous-display "window nextdisplay"))
+(bind "alt + shift + ctrl - i" "window nextdisplay")
 
 ;; Size ──────────────────────────────────────────────────────────────────────
 ;; Mod+R       → switch-preset-column-width
@@ -226,41 +236,52 @@ left edge, vertically centred, at its current size."
 ;; Mod+Ctrl+R  → reset-window-height (equalizes the whole stack)
 ;; Mod+F       → maximize-column
 ;; Mod+C       → center-column
-(paneru.bind "alt - r" "window resize")
-(paneru.bind "alt + shift - r" "window vertical grow")
-(paneru.bind "alt + ctrl - r" "window equalize")
-(paneru.bind "alt - f" "window fullwidth")
-(paneru.bind "alt - c" "window center")
+(bind "alt - r" "window resize")
+(bind "alt + shift - r" "window vertical grow")
+(bind "alt + ctrl - r" "window equalize")
+(bind "alt - f" "window fullwidth")
+(bind "alt - c" "window center")
 
 ;; Mod+Ctrl+Super+H/L → set-window-width -10% / +10%
 ;; Mod+Ctrl+Super+J/K → set-window-height -10% / +10%
 ;; Paneru can't set a height directly, so J/K step through the preset stack
 ;; heights instead (stacked windows only).
-(paneru.bind "alt + ctrl + cmd - h" (change-width -0.1))
-(paneru.bind "alt + ctrl + cmd - l" (change-width 0.1))
-(paneru.bind "alt + ctrl + cmd - j" "window vertical shrink")
-(paneru.bind "alt + ctrl + cmd - k" "window vertical grow")
+(bind "alt + ctrl + cmd - h" (change-width -0.1))
+(bind "alt + ctrl + cmd - l" (change-width 0.1))
+(bind "alt + ctrl + cmd - j" "window vertical shrink")
+(bind "alt + ctrl + cmd - k" "window vertical grow")
 
 ;; Floating ──────────────────────────────────────────────────────────────────
 ;; Mod+G      → switch-focus-between-floating-and-tiling
 ;; Mod+Ctrl+G → float-focusmate
 ;; Mod+V      → toggle-window-floating (niri's default bind; not in binds.kdl)
-(paneru.bind "alt - g" switch-focus-floating-tiling)
-(paneru.bind "alt + ctrl - g" "window manage")
+(bind "alt - g" switch-focus-floating-tiling)
+(bind "alt + ctrl - g" "window manage")
 
 ;; Session ───────────────────────────────────────────────────────────────────
 ;; Mod+Shift+P → power-off-monitors
 ;; Mod+Shift+E → quit
-(paneru.bind "alt + shift - p"
+(bind "alt + shift - p"
              (fn [_ws] (paneru.exec "/usr/bin/pmset" ["displaysleepnow"]) nil))
-(paneru.bind "alt + shift - e" "quit")
+(bind "alt + shift - e" "quit")
 
 ;; Paneru-only extras (no niri equivalent) ───────────────────────────────────
-(paneru.bind "shift + cmd - h" "window focus first")
-(paneru.bind "shift + cmd - l" "window focus last")
-(paneru.bind "shift + alt - h" "window swap first")
-(paneru.bind "shift + alt - l" "window swap last")
-(paneru.bind "shift + cmd - e" "window snap")
+(bind "shift + cmd - h" "window focus first")
+(bind "shift + cmd - l" "window focus last")
+(bind "shift + alt - h" "window swap first")
+(bind "shift + alt - l" "window swap last")
+(bind "shift + cmd - e" "window snap")
+
+;; ── Moonlight ───────────────────────────────────────────────────────────────
+;; Moonlight streams lona, which runs niri with the same bindings. While
+;; Moonlight is focused, let every Paneru chord through so niri gets it.
+;; Passthrough only covers keys: alt + scroll still slides Paneru's strip.
+(tset settings.windows :moonlight
+      {:title ".*"
+       :bundle_id "com.moonlight-stream.Moonlight"
+       :bindings_passthrough bound-chords})
+
+(paneru.setup settings)
 
 ;; ── Window placement ────────────────────────────────────────────────────────
 

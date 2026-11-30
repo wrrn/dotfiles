@@ -17,7 +17,7 @@
 
 ;; Make a small center margin
 ;; (use-package fringe
-;;   :straight f
+;;   :ensure nil
 ;;   :init (fringe-mode 8))
 
 

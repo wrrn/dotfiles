@@ -2,8 +2,9 @@
 ;;; Commentary:
 ;; herdr.el shows the agents running under herdr and opens their panes
 ;; in ghostel buffers.  It ships no herdr.el; herdr-ui is the entry point.
-;; Without a main file straight can't read its dependencies, so
-;; magit-section is declared here.  ghostel comes from term-config.
+;; The recipe points elpaca at herdr-ui.el as the main file; magit-section
+;; is still declared here so it's installed even if that header changes.
+;; ghostel comes from term-config.
 ;;; Code:
 
 (use-package magit-section
@@ -93,7 +94,9 @@ for itself still shows ahead of the name."
                                :name (if (string-empty-p name) :null name)))))
 
 (use-package herdr-ui
-  :straight (herdr :host github :repo "roman/herdr.el")
+  ;; The repo has no herdr.el, so name the main file for elpaca to read
+  ;; the version and dependencies from.
+  :ensure (herdr :host github :repo "roman/herdr.el" :main "herdr-ui.el")
   :bind (:map wh-keymap
               ("h h" . herdr-ui)
               ("h s" . herdr-spaces-visit)

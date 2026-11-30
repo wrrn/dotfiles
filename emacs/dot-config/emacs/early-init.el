@@ -1,4 +1,8 @@
 ;; Start up into scratch  -*- lexical-binding: t; -*-
+
+;; Elpaca manages packages; keep package.el from activating anything.
+(setq package-enable-at-startup nil)
+
 (setq inhibit-startup-screen t
       backup-inhibited t)
 

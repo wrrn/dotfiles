@@ -7,11 +7,9 @@
 
 
 (use-package markdown-modern
-  :ensure true
-  :straight (markdown-modern
-             :host github
-             :repo "rjprins/markdown-modern"
-             :branch "main")
+  :ensure (:host github
+                 :repo "rjprins/markdown-modern"
+                 :branch "main")
   :mode "\\.md\\'"
   :hook (markdown-modern . mixed-pitch-mode))
 

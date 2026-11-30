@@ -38,6 +38,7 @@
   (embark-collect-mode . consult-preview-at-point-mode))
 
 (use-package savehist
+  :ensure nil
   :init (savehist-mode))
 
 (use-package multiple-cursors
@@ -60,6 +61,7 @@
               ("r k" . avy-kill-region)))
 
 (use-package which-key
+  :ensure nil
   :config
   (which-key-mode))
 
@@ -72,6 +74,7 @@
 
 ;; A few more useful configurations...
 (use-package emacs
+  :ensure nil
   :init
   ;; TAB cycle if there are only few candidates
   (setq completion-cycle-threshold 3)

@@ -4,11 +4,9 @@
   :ensure t)
 
 (use-package claude-code
-  :straight (
-             :type git
-             :host github :repo "stevemolitor/claude-code.el"
-             :branch "main"
-             :files ("*.el" (:exclude "demo.gif")))
+  :ensure (:host github :repo "stevemolitor/claude-code.el"
+                 :branch "main"
+                 :files ("*.el" (:exclude "demo.gif")))
   :bind-keymap
   ("C-j a" . claude-code-command-map)
   :hook ((claude-code--start . sm-setup-claude-faces))

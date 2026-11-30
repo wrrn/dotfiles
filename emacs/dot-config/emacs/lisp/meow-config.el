@@ -1,4 +1,4 @@
-;;; meow.el  --- configure meow mode -*- lexical-binding: t; -*-
+;;; meow-config.el  --- configure meow mode -*- lexical-binding: t; -*-
 ;; Enable scala-mode for highlighting, indentation and motion commands
 
 ;; TODO
@@ -283,4 +283,4 @@
          ("C-j m p" . meow-pop-to-mark)
          :map persp-mode-map
          ("C-x M-p C-s" . persp-switch)))
-(provide 'meow)
+(provide 'meow-config)

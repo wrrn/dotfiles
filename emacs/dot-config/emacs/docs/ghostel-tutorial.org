@@ -8,7 +8,7 @@ So you have arrived here from =vterm= and =multi-vterm=. You know the drill: you
 
 Ghostel (built on libghostty) asks you to rethink one core assumption: *a terminal buffer is not a text editor that happens to run a shell underneath.* It is a live, running surface with its own ideas about input, display, and time. Ghostel gives you five different ways to interact with that surface, and the trick to falling in love with it is understanding *when* each mode is the right tool.
 
-This tutorial assumes you know Emacs, you use =meow= for modal editing, you switch buffers with =consult=, and you manage packages with =straight.el=. We will focus on the practical, day-to-day tacit knowledge — the stuff nobody puts in a README because it only makes sense once you have lived with the tool for a week.
+This tutorial assumes you know Emacs, you use =meow= for modal editing, you switch buffers with =consult=, and you manage packages with =elpaca= through =use-package=. We will focus on the practical, day-to-day tacit knowledge — the stuff nobody puts in a README because it only makes sense once you have lived with the tool for a week.
 
 * 1. The Mental Model: How Ghostel Thinks About Input
 
@@ -246,15 +246,18 @@ Ghostel requires a compiled native module. On first use, it can auto-download if
 
 If it fails (NixOS, non-standard glibc, etc.), you will need to build it manually. The error message will tell you. Usually it is a matter of having =zig= or =gcc= available.
 
-** straight.el Cannot Find ghostel on MELPA
+** Elpaca Cannot Find ghostel
 
-If the package is not on MELPA yet or your cache is stale, use a direct recipe:
+Ghostel is on MELPA, so =:ensure t= is enough. If elpaca reports that it can't find a recipe, its copy of the MELPA index is probably stale. Refresh it with =M-x elpaca-update-menus=, then restart Emacs.
+
+If that doesn't help, give elpaca the recipe directly. This one copies MELPA's; ghostel needs the Zig sources and =etc= alongside the Lisp files to build its native module:
 
 #+begin_src elisp
 (use-package ghostel
-  :straight (ghostel :host github
-                     :repo "dakra/ghostel"
-                     :files ("lisp/*.el" "etc" ""))
+  :ensure (:host github
+           :repo "dakra/ghostel"
+           :files (:defaults "etc" "src" "vendor"
+                   "build.zig" "build.zig.zon" "symbols.map")))
 #+end_src
 
 (Adjust the repo if upstream moves. Check the ghostty ecosystem for the current canonical source.)

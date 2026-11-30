@@ -4,10 +4,7 @@
 ;; paging.  centered-cursor-mode is deliberately left off.
 ;;; Code:
 
-(use-package mixed-pitch
-  :ensure t
-  :custom (mixed-pitch-set-height t)
-  :hook (markdown-modern-mode . mixed-pitch-mode))
+;; mixed-pitch is configured in ui/fonts.el.
 
 (define-derived-mode markdown-reader-mode markdown-view-mode "Markdown-Reader"
   "Major mode for reading Markdown with `writeroom-mode' and `mixed-pitch-mode'."

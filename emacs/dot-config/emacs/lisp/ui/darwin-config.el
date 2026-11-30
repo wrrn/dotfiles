@@ -2,7 +2,7 @@
 
 (when (memq window-system '(mac ns))
   (use-package frame
-    :straight f
+    :ensure nil
     :init (progn
             (defun kill-fullscreen(frame)
               "When a FRAME is deleted, take it out of fullscreen first. This

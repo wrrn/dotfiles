@@ -3,7 +3,7 @@
 ;; Language server.  Eglot is built in; modes start it with
 ;; `eglot-ensure' in their own config files.
 (use-package eglot
-  :straight (:type built-in)
+  :ensure nil
   :config
   ;; Flymake skips backends in files outside `trusted-content' unless
   ;; they are marked safe.  Eglot's backend only shows what the server

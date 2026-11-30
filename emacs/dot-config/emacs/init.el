@@ -12,7 +12,6 @@
 (load custom-file 'noerror)
 
 ;; Add packages to load path
-(add-to-list 'load-path (expand-file-name "elpa" user-emacs-directory))
 (add-to-list 'load-path (expand-file-name "lisp" user-emacs-directory))
 
 
@@ -77,15 +76,7 @@
 (setq require-final-newline t)
 
 
-;;Package Setup
-(require 'package)
-
-(setq package-archives '(("gnu" . "http://elpa.gnu.org/packages/")
-                         ("nongnu" . "https://elpa.nongnu.org/nongnu/")
-                         ("melpa" . "http://melpa.org/packages/")
-                         ("org" . "http://orgmode.org/elpa/")))
-(package-initialize)
-
+;; Packages are managed by elpaca; see lisp/elpaca-wrrn.el.
 (require 'dot)
 
 ;;Mac Environment

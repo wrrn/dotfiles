@@ -2,7 +2,8 @@
 ;;; Commentary:
 ;;; Code:
 (use-package combobulate
-  :ensure t
+  ;; Not on MELPA or the ELPAs.
+  :ensure (:host github :repo "mickeynp/combobulate")
   :custom
   ;; You can customize Combobulate's key prefix here.
   ;; Note that you may have to restart Emacs for this to take effect!

@@ -15,7 +15,7 @@
 
 (use-package go-ts-mode
   ;; GO Mode for editing go programs
-  :ensure t
+  :ensure nil
   :mode "\\.go\\'"
   :hook ((go-ts-mode . eglot-ensure)
          (go-ts-mode . go-mode--auto-fill-comments)
@@ -31,7 +31,6 @@
 
 (use-package go-mod-ts-mode
   :ensure nil
-  :straight nil
   :after go-ts-mode
   :mode "/go\\.mod\\'"
   :init

@@ -7,7 +7,7 @@
 ;; 3. Enable meow mode in the minibuffer
 
 (use-package typescript-ts-mode
-  :ensure t
+  :ensure nil
   ;; :requires (tree-sitter eglot)
   :mode (("\\.ts\\'"  . typescript-ts-mode)
          ("\\.tsx\\'" . tsx-ts-mode))
@@ -36,7 +36,7 @@
 ;; (use-package tsi
 ;;   :ensure t
 ;;   :after tree-sitter
-;;   :straight (tsi :type git :host github :repo "orzechowskid/tsi.el")
+;;   :ensure (tsi :host github :repo "orzechowskid/tsi.el")
 ;;     ;; :quelpa (tsi :fetcher github :repo "orzechowskid/tsi.el")
 ;;   ;; define autoload definitions which when actually invoked will cause package to be loaded
 ;;   :commands (tsi-typescript-mode tsi-json-mode tsi-css-mode)

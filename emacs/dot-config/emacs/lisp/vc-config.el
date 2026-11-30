@@ -9,8 +9,7 @@
               ("g d" . magit-diff-range)))
 
 (use-package majutsu
-  :ensure t
-  :straight (:host github :repo "0WD0/majutsu")
+  :ensure (:host github :repo "0WD0/majutsu")
   :bind (:map wh-keymap
               ("j j" . majutsu-log)))
 
@@ -18,9 +17,9 @@
   :ensure t)
 
 (use-package jj-link
-  :straight (:host sourcehut :repo "warren/jj-link"
-                   :protocol ssh
-                   :files ("*.el"))
+  :ensure (:host sourcehut :repo "warren/jj-link"
+                 :protocol ssh
+                 :files ("*.el"))
   :bind (:map wh-keymap
               ("j l" . jj-link)
               ("j c" . jj-link-commit)

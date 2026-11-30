@@ -2,7 +2,7 @@
 
 
 (use-package google-c-style
-  :straight (google-c-style :type git :host github :repo "google/styleguide"))
+  :ensure (google-c-style :host github :repo "google/styleguide"))
 
 (use-package lsp-java 
   :ensure t

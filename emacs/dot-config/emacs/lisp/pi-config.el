@@ -35,8 +35,8 @@
 ;; The path is the same for every host, so other hosts need the server
 ;; at that path too.
 (use-package tramp-rpc
-  :straight (tramp-rpc :host github :repo "ArthurHeymans/emacs-tramp-rpc"
-                       :files ("lisp/*.el"))
+  :ensure (:host github :repo "ArthurHeymans/emacs-tramp-rpc"
+                 :files ("lisp/*.el"))
   :after tramp
   :custom
   (tramp-rpc-deploy-never-deploy t)

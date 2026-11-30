@@ -3,8 +3,10 @@
 ;;; Code:
 
 
-(require 'straight-wrrn)
+(require 'elpaca-wrrn)
 (require 'use-package)
+;; The language configs' :init forms add to `treesit-language-source-alist'.
+(require 'treesit)
 
 (require 'env-config)
 (require 'no-littering)
@@ -35,7 +37,7 @@
 (require 'pi-config)
 (require 'ux-config)
 (require 'minibuffer-config)
-(require 'meow)
+(require 'meow-config)
 (require 'ui-config)
 (require 'vc-config)
 (require 'code-nav)
@@ -43,10 +45,12 @@
 (require 'verb-config)
 (require 'pr-review-config)
 (use-package view
+  :ensure nil
   :bind (:map view-mode-map
               ("C-j" . nil)))
 
 (use-package editorconfig
+  :ensure nil
   :config
   (editorconfig-mode))
 
@@ -71,10 +75,11 @@
   :init (setq scss-sass-command "sass --style=compressed"))
 
 (use-package ediff
+  :ensure nil
   :init (setq ediff-window-setup-function 'ediff-setup-windows-plain))
 
 (use-package desktop
-  :ensure t
+  :ensure nil
   :bind (:map wh-keymap
               ("d c" . desktop-clear)
               ("d s" . desktop-save)
@@ -135,7 +140,7 @@
               ("w z" . zoom-window-zoom)))
 
 (use-package flyspell
-  :ensure t
+  :ensure nil
   :bind (:map flyspell-mode-map
               ("C-." . nil)
               :map wh-keymap
@@ -153,7 +158,7 @@
 
 ;; Ansi Color interpretation in the compilation buffer
 (use-package ansi-color
-  :ensure t
+  :ensure nil
   :init (progn
           (defun colorize-compilation-buffer ()
             (let ((inhibit-read-only t))
@@ -168,14 +173,17 @@
             (beacon-mode +1)))
 
 (use-package re-builder
+  :ensure nil
   :custom
   (reb-re-syntax 'string))
 
 (use-package compile
+  :ensure nil
   :bind (:map wh-keymap
               ("c c" . compile)))
 
 (use-package tab-bar
+  :ensure nil
   :bind ("C-x t s" . tab-bar-select-tab-by-name))
 
 (use-package rainbow-delimiters
@@ -184,7 +192,7 @@
   (rainbow-delimiters-mode t))
 
 (use-package project
-  :straight (:type built-in)
+  :ensure nil
   :bind (:map wh-keymap
               ("p f" . project-find-file)))
 

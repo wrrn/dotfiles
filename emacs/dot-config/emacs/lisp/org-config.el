@@ -45,6 +45,7 @@ Credit: https://d12frosted.io/posts/2020-06-24-task-management-with-roam-vol2.ht
   (goto-char (point-max)))
 
 (use-package org
+  :ensure nil
   :custom
   (org-startup-indented t) ; cleaner looking org-mode
   (org-tags-column 80) ; calling org-align-all-tags puts all the tags on line 80
@@ -141,11 +142,13 @@ Credit: https://d12frosted.io/posts/2020-06-24-task-management-with-roam-vol2.ht
                                                           (org-todo (if (= n-not-done 0)
                                                                         "DONE"
                                                                       (org-get-todo-sequence-head (org-get-todo-state)))))))
-            ;; Export org files to github markdown
-            (use-package ox-gfm
-              :ensure t)
-
             (setq org-export-backends (quote (ascii html icalendar latex md gfm)))))
+
+;; Export org files to github markdown.  Declared at top level: org
+;; loads lazily, and an `:ensure' inside its :config would queue the
+;; package after init, where elpaca never processes it.
+(use-package ox-gfm
+  :after org)
 
 (use-package org-roam
   :ensure t
@@ -170,11 +173,10 @@ Credit: https://d12frosted.io/posts/2020-06-24-task-management-with-roam-vol2.ht
 
 ;; Deft helps me look up org-roam files quickly. Like rg or grep but on the fly.
 (use-package deft
-  :straight (deft :type git :host github :repo "jrblevin/deft"
-                  :fork (:host github
-                               :repo "wrrn/deft")
-                  :build (:not compile))
-  :ensure t
+  ;; My fork, with jrblevin's repo as the upstream remote.
+  :ensure (:host github :repo "wrrn/deft"
+                 :remotes ("origin" ("upstream" :repo "jrblevin/deft"))
+                 :build (:not elpaca-build-compile))
   :after org
   :bind
   ("C-c n d" . deft)
@@ -226,13 +228,10 @@ Credit: https://d12frosted.io/posts/2020-06-24-task-management-with-roam-vol2.ht
   (append org-babel-load-languages '((mermaid . t))))
 
 (use-package ob-mongo
-  :ensure t
-  :straight (ob-mongo :type git
-                      :host sourcehut
-                      :repo "warren/ob-mongo"))
+  :ensure (:host sourcehut :repo "warren/ob-mongo"))
 
 (use-package ob-grpc
-  :straight (ob-grpc :type git :host github :repo "shsms/ob-grpc")
+  :ensure (:host github :repo "shsms/ob-grpc")
   :bind (:map org-mode-map
               ("C-c g i" . ob-grpc-init)
               ("C-c g b" . ob-grpc-insert-block)))

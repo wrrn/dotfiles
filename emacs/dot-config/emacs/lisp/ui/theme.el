@@ -85,16 +85,14 @@
   )
 
 (use-package au-themes
-  :ensure t
-  :straight (:type git :host github :repo "szymonwilczek/au-themes")
+  :ensure (:host github :repo "szymonwilczek/au-themes")
   ;; :config
   ;; (load-theme 'au-salina-night t)
   )
 
 (use-package warm-burnout
-  :ensure t
-  ;; :straight (:host sourcehut :protocol ssh :repo "wrrn/warm-burnout" :files ("emacs/*.el"))
-  :straight (:type git :host nil :protocol ssh :repo "git@wrrn.sr.ht:~wrrn/warm-burnout" :files ("emacs/*.el"))
+  ;; A :repo with a colon is used as the clone URL as-is.
+  :ensure (:repo "git@wrrn.sr.ht:~wrrn/warm-burnout" :files ("emacs/*.el"))
   :config
   ;; Preload both variants without enabling them so auto-dark can switch without
   ;; prompting about theme safety on startup.
@@ -104,8 +102,7 @@
 
 
 (use-package auto-dark
-  :ensure t
-  :straight (:host github :repo "LionyxML/auto-dark-emacs" :files ("auto-dark.el"))
+  :ensure (:host github :repo "LionyxML/auto-dark-emacs" :files ("auto-dark.el"))
   :after warm-burnout
   :custom
   ;; Allow macOS fallback detection when the Emacs build lacks built-in

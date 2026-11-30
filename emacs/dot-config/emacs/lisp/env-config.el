@@ -16,8 +16,7 @@
           (exec-path-from-shell-initialize)))
 
 ;; (use-package asdf
-;;   :ensure t
-;;   :straight (asdf :type git :host github :repo "tabfugnic/asdf.el")
+;;   :ensure (asdf :host github :repo "tabfugnic/asdf.el")
 ;;   :custom
 ;;   (asdf-binary "/usr/local/opt/asdf/libexec/bin/asdf")
 ;;   :config

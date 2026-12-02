@@ -130,25 +130,25 @@ changes nothing on screen, so the remap only costs."
     (eat-emacs-mode)
     (meow-insert-exit)))
 
-(use-package eat
-  :ensure (:host codeberg
-                 :repo "akib/emacs-eat"
-                 :files ("*.el" ("term" "term/*.el") "*.texi"
-                         "*.ti" ("terminfo/e" "terminfo/e/*")
-                         ("terminfo/65" "terminfo/65/*")
-                         ("integration" "integration/*")
-                         (:exclude ".dir-locals.el" "*-tests.el")))
-  :custom
-  (eat-kill-buffer-on-exit t)
-  :bind (
-         :map eat-semi-char-mode-map
-         ("i" . self-insert-command)
-         ("C-j" . nil)
-         ("<escape>" . eat--meow-emacs-mode)
-         :map eat-mode-map
-         ("C-c C-t" . eat-semi-char-mode)
-         )
-  )
+;; (use-package eat
+;;   :ensure (:host codeberg
+;;                  :repo "akib/emacs-eat"
+;;                  :files ("*.el" ("term" "term/*.el") "*.texi"
+;;                          "*.ti" ("terminfo/e" "terminfo/e/*")
+;;                          ("terminfo/65" "terminfo/65/*")
+;;                          ("integration" "integration/*")
+;;                          (:exclude ".dir-locals.el" "*-tests.el")))
+;;   :custom
+;;   (eat-kill-buffer-on-exit t)
+;;   :bind (
+;;          :map eat-semi-char-mode-map
+;;          ("i" . self-insert-command)
+;;          ("C-j" . nil)
+;;          ("<escape>" . eat--meow-emacs-mode)
+;;          :map eat-mode-map
+;;          ("C-c C-t" . eat-semi-char-mode)
+;;          )
+;;   )
 
 
 (provide 'term-config)

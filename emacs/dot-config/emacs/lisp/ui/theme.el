@@ -40,10 +40,10 @@
   ;; (load-theme 'sketch-white t)
   )
 
-(use-package subatomic-theme
-  :ensure t
-  ;; :config (load-theme 'subatomic)
-  )
+;; (use-package subatomic-theme
+;;   :ensure t
+;;   ;; :config (load-theme 'subatomic)
+;;   )
 
 (use-package darktooth-theme
   :ensure t

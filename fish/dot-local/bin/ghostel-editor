@@ -1,0 +1,26 @@
+#!/bin/sh
+# $EDITOR for shells whose terminal is ghostel in an Emacs on another
+# machine (ssh from a local ghostel, or a ghostel over TRAMP).
+# emacsclient here can't reach that Emacs, so ask it through the
+# terminal: ghostel's OSC 52 "e" sequence calls
+# `wrrn-ghostel-with-editor' (emacs term-config.el), which opens the
+# file over TRAMP in with-editor-mode.  C-c C-c there sends USR1 and
+# C-c C-k sends USR2, as with with-editor's sleeping editor.
+#
+# Usage: ghostel-editor FILE
+#        ghostel-editor +LINE[:COL] FILE
+
+# Quote one argument the way ghostel's `ghostel_cmd' does.
+q() {
+    printf '"%s" ' "$(printf '%s' "$1" | sed -e 's|\\|\\\\|g' -e 's|"|\\"|g')"
+}
+
+sleep 604800 &
+sleeper=$!
+trap 'kill $sleeper; exit 0' USR1
+trap 'kill $sleeper; exit 1' USR2
+
+printf '\033]52;e;%s\033\\' \
+    "$(q wrrn-ghostel-with-editor; q $$; q "$1"; q "${2-}"; q "$PWD")" \
+    > /dev/tty
+wait $sleeper

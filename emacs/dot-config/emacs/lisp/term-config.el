@@ -57,9 +57,32 @@ changes nothing on screen, so the remap only costs."
   public `with-editor-export-editor').  Called directly it is nil, which makes
   with-editor export a garbage variable named "" instead of EDITOR.  Bind it
   explicitly here so the spawned shell gets a real EDITOR=emacsclient ..."
+  (if (file-remote-p default-directory)
+      ;; emacsclient on the remote host can't reach this Emacs, and
+      ;; with-editor's sleeping editor needs a Lisp process filter,
+      ;; which ghostel doesn't offer.  ghostel-editor (fish package)
+      ;; asks over the terminal; see `wrrn-ghostel-with-editor'.
+      (setenv "EDITOR" "ghostel-editor")
+    (require 'with-editor)
+    (let ((with-editor--envvar "EDITOR"))
+      (with-editor--setup))))
+
+(defun wrrn-ghostel-with-editor (pid arg0 arg1 dir)
+  "Open a file for ghostel-editor running on a remote host.
+ghostel-editor sends this through ghostel's OSC 52 eval sequence.  PID
+is its process on the remote host, ARG0 and ARG1 its arguments (FILE,
+or +LINE[:COL] and FILE), and DIR its working directory.  Hand the
+request to with-editor's sleeping-editor code, which prefixes the
+remote part of the terminal's `default-directory', opens the file in
+`with-editor-mode', and signals PID when the edit ends."
   (require 'with-editor)
-  (let ((with-editor--envvar "EDITOR"))
-    (with-editor--setup)))
+  (if (not (file-remote-p default-directory))
+      ;; The remote shell's directory hasn't reached Emacs (no OSC 7),
+      ;; so the file would open on this machine instead.
+      (message "ghostel-editor: %s is local; can't tell which host %s is on"
+               default-directory (if (string-empty-p arg1) arg0 arg1))
+    (with-editor-sleeping-editor-filter
+     nil (format "WITH-EDITOR: %s OPEN %s\037%s\037 IN %s" pid arg0 arg1 dir))))
 
 (use-package ghostel
   :ensure t
@@ -90,6 +113,8 @@ changes nothing on screen, so the remap only costs."
   ;; build an /rpc: path for it.  The host needs tramp-rpc-server; see
   ;; tramp-config.el.
   (setq ghostel-tramp-default-method "rpc")
+  (add-to-list 'ghostel-eval-cmds
+               '("wrrn-ghostel-with-editor" wrrn-ghostel-with-editor))
   :bind (("C-x p t" . ghostel-project)
          :map ghostel-semi-char-mode-map
          ("C-c r" . rename-buffer)

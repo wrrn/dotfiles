@@ -39,7 +39,7 @@
                  :files ("lisp/*.el"))
   :after tramp
   :custom
-  (tramp-rpc-deploy-never-deploy t)
+  (tramp-rpc-deploy-never-deploy nil)
   (tramp-rpc-deploy-remote-binary-path
    "/home/warren/.local/state/tramp-rpc/server/bin/tramp-rpc-server"))
 
@@ -126,16 +126,16 @@ Call ORIG with PROC, HEIGHT and WIDTH for every other process."
 
 (defvar wrrn-pilish-consult-source
   `(:name     "Agents"
-    :narrow   ?a
-    :category buffer
-    :face     consult-buffer
-    :history  buffer-name-history
-    :items    ,(lambda () (mapcar #'buffer-name (wrrn-pilish--chat-buffers)))
-    :annotate ,#'wrrn-pilish--annotate
-    ;; `pilish' from a chat buffer restores the input pane.
-    :action   ,(lambda (name)
-                 (switch-to-buffer name)
-                 (pilish)))
+              :narrow   ?a
+              :category buffer
+              :face     consult-buffer
+              :history  buffer-name-history
+              :items    ,(lambda () (mapcar #'buffer-name (wrrn-pilish--chat-buffers)))
+              :annotate ,#'wrrn-pilish--annotate
+              ;; `pilish' from a chat buffer restores the input pane.
+              :action   ,(lambda (name)
+                           (switch-to-buffer name)
+                           (pilish)))
   "Consult source listing pilish sessions.")
 
 (with-eval-after-load 'consult

@@ -98,6 +98,26 @@ changes nothing on screen, so the remap only costs."
          ("o t" . ghostel-other)      ; switch to or create terminal
          ("p t" . ghostel-project)))
 
+;; Named terminals that outlive their buffers, Emacs restarts and SSH
+;; drops.  zmx owns the sessions; Emacs only attaches.  zmx has to be on
+;; PATH locally and on every remote host.  From an /rpc: directory the
+;; session is created on that host, and the attach goes through
+;; tramp-rpc (see tramp-config.el).
+(use-package term-sessions
+  :ensure (:host github :repo "ArthurHeymans/emacs-term-sessions")
+  :init
+  ;; Loading registers the term-session: link type and the Babel
+  ;; advice for `:term-session' blocks, so load along with Org.
+  (with-eval-after-load 'org
+    (require 'term-sessions))
+  :custom
+  (term-sessions-preferred-frontend 'ghostel)
+  :bind (:map wh-keymap
+         ("t s" . term-sessions-open)   ; open or create a named session
+         ("t n" . term-sessions-new)    ; new numbered session (term-1, ...)
+         ("t l" . term-sessions-list)   ; list sessions, incl. open remotes
+         ("t k" . term-sessions-kill))) ; end the session, not just the buffer
+
 (defun eat--meow-emacs-mode ()
   (interactive)
   (progn

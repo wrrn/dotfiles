@@ -88,7 +88,7 @@ changes nothing on screen, so the remap only costs."
     (add-to-list 'ghostel-tramp-shells '("rpc" login-shell)))
   ;; When ssh in a local ghostel reports a remote directory (OSC 7),
   ;; build an /rpc: path for it.  The host needs tramp-rpc-server; see
-  ;; pi-config.el.
+  ;; tramp-config.el.
   (setq ghostel-tramp-default-method "rpc")
   :bind (("C-x p t" . ghostel-project)
          :map ghostel-semi-char-mode-map

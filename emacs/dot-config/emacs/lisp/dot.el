@@ -31,6 +31,7 @@
 ;; (require 'scala-development)
 (require 'writeroom-config)
 (require 'markdown-reader)
+(require 'tramp-config)
 (require 'term-config)
 (require 'herdr-config)
 (require 'gpt)

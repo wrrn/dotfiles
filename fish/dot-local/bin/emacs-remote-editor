@@ -1,0 +1,48 @@
+#!/bin/sh
+# $EDITOR on hosts you reach from Emacs over tramp-rpc.  emacsclient
+# here can't reach that Emacs, so leave it a request instead: write
+# ~/.local/state/emacs-edit/req-PID and wait.  Emacs watches that
+# directory through tramp-rpc (tramp-config.el), claims the request by
+# renaming it, and opens the file over /rpc: in with-editor-mode.
+# C-c C-c there sends USR1 and C-c C-k sends USR2, as with
+# with-editor's sleeping editor.  If no Emacs claims the request within
+# two seconds, fall back to emacsclient -nw.
+#
+# Usage: emacs-remote-editor FILE
+#        emacs-remote-editor +LINE[:COL] FILE
+
+dir=${XDG_STATE_HOME:-$HOME/.local/state}/emacs-edit
+req=$dir/req-$$
+claimed=$dir/claimed-$$
+
+finish() {
+    [ -n "${sleeper-}" ] && kill "$sleeper" 2>/dev/null
+    rm -f "$claimed"
+    exit "$1"
+}
+trap 'finish 0' USR1
+trap 'finish 1' USR2
+
+# Write the request whole, then move it into place, so Emacs never
+# reads half of it.  Lines: first argument, second argument, directory.
+mkdir -p "$dir"
+printf '%s\n%s\n%s\n' "$1" "${2-}" "$PWD" > "$dir/.tmp-$$"
+mv "$dir/.tmp-$$" "$req"
+
+i=0
+while [ -e "$req" ] && [ "$i" -lt 20 ]; do
+    sleep 0.1
+    i=$((i + 1))
+done
+
+# Emacs claims by renaming the request; only one of the rename and this
+# rm can succeed, so the request is either taken or withdrawn.
+if rm "$req" 2>/dev/null; then
+    trap - USR1 USR2
+    exec emacsclient -nw "$@"
+fi
+
+sleep 604800 &
+sleeper=$!
+wait "$sleeper"
+finish 1

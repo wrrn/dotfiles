@@ -12,15 +12,13 @@
 #     set -x EDITOR 'emacsclient -nw'
 # end
 
-# Inside ghostel, Emacs sets EDITOR when it starts the shell.  Over
-# ssh from a ghostel (INSIDE_EMACS arrives through SendEnv/AcceptEnv),
-# that Emacs is on another machine and emacsclient here can't reach
-# it, so ask it through the terminal instead.  Over TRAMP, INSIDE_EMACS
-# becomes "ghostel,tramp:VERSION", hence the glob.
-if string match -q 'ghostel*' -- "$INSIDE_EMACS"
-    if set -q SSH_CONNECTION
-        set -x EDITOR ghostel-editor
-    end
-else
+# Over ssh, leave edit requests for an Emacs connected to this host
+# over tramp-rpc; emacs-remote-editor falls back to emacsclient -nw
+# when none answers.  Inside a local ghostel, Emacs sets EDITOR when it
+# starts the shell.  Over TRAMP, INSIDE_EMACS is "ghostel,tramp:VERSION",
+# hence the glob.
+if set -q SSH_CONNECTION
+    set -x EDITOR emacs-remote-editor
+else if not string match -q 'ghostel*' -- "$INSIDE_EMACS"
     set -x EDITOR 'emacsclient -nw'
 end

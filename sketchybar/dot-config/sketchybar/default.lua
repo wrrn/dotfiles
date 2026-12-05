@@ -1,7 +1,6 @@
 local settings = require("settings")
 local colors = require("colors")
 
-print("hello from default")
 -- Equivalent to the --default domain
 sbar.default({
   updates = "when_shown",
@@ -9,7 +8,7 @@ sbar.default({
     font = {
       family = settings.font.text,
       style = settings.font.style_map["Bold"],
-      size = 17.0
+      size = 13.0
     },
     color = colors.white,
     padding_left = settings.paddings,
@@ -20,15 +19,16 @@ sbar.default({
     font = {
       family = settings.font.text,
       style = settings.font.style_map["Bold"],
-      size = 14.0
+      size = 12.0
     },
     color = colors.white,
     padding_left = settings.paddings,
     padding_right = settings.paddings,
   },
   background = {
-    height = 28,
-    corner_radius = 9,
+    -- Fits inside the 20px bar set in bar.lua
+    height = 18,
+    corner_radius = 6,
     border_width = 2,
     border_color = colors.bg2,
     image = {

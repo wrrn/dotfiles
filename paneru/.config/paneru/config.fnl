@@ -11,6 +11,10 @@
 ;; niri: layout { gaps 16 } -> 8px of padding on each side of every window.
 (local window-gap 8)
 
+;; SketchyBar height (bar.lua). The native menu bar stays hidden, so reserve
+;; the bar's space with top padding instead of menubar_height.
+(local bar-height 20)
+
 ;; Passed to paneru.setup at the end of this file, once every keybinding is
 ;; known; see the Moonlight window rule there.
 (local settings
@@ -32,7 +36,7 @@
    ;; ── Screen edge padding ──────────────────────────────────────────────────
    ;; niri: struts { left 56; right 56 } plus 16px gaps. Paneru adds the
    ;; per-window padding below on top of this, so 64 + 8 = 72 = 56 + 16.
-   :padding {:top 0 :bottom 0 :left window-gap :right window-gap}
+   :padding {:top bar-height :bottom 0 :left window-gap :right window-gap}
 
    ;; ── Swipe & gestures ─────────────────────────────────────────────────────
    :swipe {:continuous true

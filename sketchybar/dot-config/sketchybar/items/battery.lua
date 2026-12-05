@@ -3,11 +3,14 @@ local settings = require("settings")
 
 local battery = sbar.add("item", "widgets.battery", {
   position = "right",
+  -- Keep receiving events while hidden; the default "when_shown" would stop
+  -- the routine update once the item stops drawing above 10%.
+  updates = true,
   icon = {
       font = {
           family = "ZedMono Nerd Font",
           style = settings.font.style_map["Regular"],
-      size = 19.0,
+      size = 14.0,
     }
   },
   label = { font = { family = settings.font.numbers } },
@@ -18,7 +21,7 @@ local battery = sbar.add("item", "widgets.battery", {
 local remaining_time = sbar.add("item", {
   position = "popup." .. battery.name,
   icon = {
-    string = "Time remaining:",
+    string = "Remaining:",
     width = 100,
     align = "left"
   },
@@ -35,7 +38,8 @@ battery:subscribe({"routine", "power_source_change", "system_woke"}, function()
     local icon = "!"
     local label = "No battery data"
     local color = colors.white
-    
+    local drawing = true
+
     local found, _, charge = batt_info:find("(%d+)%%")
     if found then
       charge = tonumber(charge)
@@ -44,16 +48,13 @@ battery:subscribe({"routine", "power_source_change", "system_woke"}, function()
 
 
     local charging, _, _ = batt_info:find("AC Power")
-    print("here we are")
 
     if charging then
         icon = ""
         color = colors.white
     elseif found and charge > 10 then
-        -- Hide everything if we are over 10
-        icon = ""
-        label = "" 
-        color = colors.transparent
+        -- Hide the item entirely (padding included) above 10%
+        drawing = false
     elseif found and charge <= 10 then
         icon = ""
         color = colors.red
@@ -61,6 +62,7 @@ battery:subscribe({"routine", "power_source_change", "system_woke"}, function()
 
 
     battery:set({
+      drawing = drawing,
       icon = {
         string = icon,
         color = color
@@ -78,7 +80,9 @@ battery:subscribe("mouse.clicked", function(env)
     sbar.exec("pmset -g batt", function(batt_info)
       local found, _, remaining = batt_info:find(" (%d+:%d+) remaining")
       local label = found and remaining .. "h" or "No estimate"
-      remaining_time:set( { label = label })
+      -- On AC, pmset's "remaining" is the time until fully charged
+      local heading = batt_info:find("AC Power") and "Until full:" or "Remaining:"
+      remaining_time:set({ icon = { string = heading }, label = label })
     end)
   end
 end)

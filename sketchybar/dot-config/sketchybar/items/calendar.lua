@@ -16,9 +16,10 @@ local cal = sbar.add("item", "calendar", {
   update_freq = 30,
   padding_left = 1,
   padding_right = 15,
-  -- Adding Keyboard shortcut to open Grila
-  click_script = "osascript -e "..
-    "'tell application \"System Events\" to keystroke \";\" using {command down}'" 
+  -- Open Fantastical's mini window. A URL needs no Accessibility permission,
+  -- unlike a System Events keystroke (which TCC ties to the sketchybar
+  -- store path, so it would break on every SketchyBar update).
+  click_script = "open 'x-fantastical3://show/mini'",
 })
 
 cal:subscribe({ "forced", "routine", "system_woke" }, function(env)

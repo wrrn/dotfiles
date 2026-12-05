@@ -8,12 +8,9 @@
 
 (local paneru (require :paneru))
 
-;; niri: layout { gaps 16 } -> 8px of padding on each side of every window.
-(local window-gap 8)
 
-;; SketchyBar height (bar.lua). The native menu bar stays hidden, so reserve
-;; the bar's space with top padding instead of menubar_height.
-(local bar-height 20)
+(local window-gap 8)
+(local half-size 0.499999)
 
 ;; Passed to paneru.setup at the end of this file, once every keybinding is
 ;; known; see the Moonlight window rule there.
@@ -23,20 +20,20 @@
    :options {:focus_follows_mouse true
              :mouse_follows_focus true
              ;; niri: preset-column-widths
-             :preset_column_widths [0.25 0.33333 0.499999 0.66667 0.75]
-             :animation_speed 20
+             :preset_column_widths [ 0.33333 half-size 0.66667 ]
+             :animation_speed 15
              ;; niri: center-focused-column "on-overflow". Paneru only has
              ;; always/never; never is the closer of the two.
              :auto_center false
              :insert_windows_mid_strip true
              :create_virtual_workspace_automatically true
              :reap_empty_workspaces true
-             :menubar_height 0}
+             :menubar_height 20}
 
    ;; ── Screen edge padding ──────────────────────────────────────────────────
    ;; niri: struts { left 56; right 56 } plus 16px gaps. Paneru adds the
    ;; per-window padding below on top of this, so 64 + 8 = 72 = 56 + 16.
-   :padding {:top bar-height :bottom 0 :left window-gap :right window-gap}
+   :padding {:top 0 :bottom 0 :left window-gap :right window-gap}
 
    ;; ── Swipe & gestures ─────────────────────────────────────────────────────
    :swipe {:continuous true
@@ -49,15 +46,19 @@
                     :vertical_modifier "shift"}}
 
    ;; ── Decorations ──────────────────────────────────────────────────────────
-   ;; niri draws a focus ring (#ffb45060) and a 1px border (#1a151060 active,
-   ;; #b4a89c40 inactive). Paneru has a single active-window border, so it
-   ;; takes the focus ring. 0x60 / 0xff = 0.376 opacity.
-   ;; niri: geometry-corner-radius 6
    :decorations {:active {:border {:enabled true
-                                   :color "#ffb450"
-                                   :opacity 0.376
+                                   :color "#E0C890"
+                                   :opacity 1.0
                                    :width 4.0
-                                   :radius 6.0}}}
+                                   }}
+                 :inactive {:border {:enabled true
+                                     :color "#F5EDE0"
+                                     :opacity 1.0
+                                     :width 4.0
+                                     }
+                            :dim {:opacity -0.15
+                                  }}}
+  
 
    ;; ── Window rules ─────────────────────────────────────────────────────────
    :windows {;; niri: open-floating, open-focused false. Size and position are
@@ -68,9 +69,8 @@
              :corfu {:app_name "emacs"
                      :title "^EmacsCorfuGUI.*"
                      :floating true}
-             ;; niri: default-column-width { proportion 0.5; }, gaps 16
              :all {:title ".*"
-                   :width 0.5
+                   :width half-size
                    :horizontal_padding window-gap
                    :vertical_padding window-gap}}})
 

@@ -93,6 +93,7 @@ layer-rule {
 layer-rule {
   match namespace="^waybar$"
   opacity 0.9
+  geometry-corner-radius 16   // match the pill in waybar/style.css
   background-effect {
     xray true
     noise 2.0

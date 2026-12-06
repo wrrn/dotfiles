@@ -1,29 +1,68 @@
+/* Floating top pill, styled after saimoomedits/eww-widgets. */
+
+@define-color bg      #0f0f17;
+@define-color fg      #bfc9db;
+@define-color dim     #575268;
+@define-color sep     #3e424f;
+@define-color trough  #22242b;
+@define-color blue    #a1bdce;
+@define-color sand    #e4c9af;
+@define-color green   #afbea2;
+@define-color orange  #e0b089;
+@define-color pink    #d7beda;
+@define-color red     #f38ba8;
+
 * {
     border: none;
     border-radius: 0;
-    font-family: sans-serif;
-    font-size: 14px;
+    font-family: "Iosevka Nerd Font", sans-serif;
+    font-size: 15px;
     min-height: 0;
 }
 
+/* The window stays transparent; the inner box is the pill. niri's
+   layer-rule uses the same corner radius so the blur matches. */
 window#waybar {
-    background: #1e1e2e;
-    color: #cdd6f4;
+    background: transparent;
+    color: @fg;
 }
 
-#workspaces {
-    padding-top: 8px;
+window#waybar > box {
+    background: @bg;
+    border-radius: 16px;
+    padding: 0 14px;
 }
+
+tooltip {
+    background: @bg;
+    border-radius: 10px;
+}
+
+tooltip label {
+    color: @fg;
+    margin: 4px;
+}
+
+/* ── Workspaces: dots ─────────────────────────────────────────────────── */
 
 #workspaces button {
-    padding: 6px 4px;
-    margin: 2px 0;
-    color: #a6adc8;
+    padding: 0 6px;
+    color: @fg;
+    font-size: 18px;
+    background: transparent;
+}
+
+#workspaces button.empty {
+    color: @dim;
 }
 
 #workspaces button.focused {
-    color: #cdd6f4;
-    font-weight: 600;
+    color: @fg;
+}
+
+#workspaces button:hover {
+    box-shadow: none;
+    color: @blue;
 }
 
 /* Hide the last two workspaces (whichever two are currently last).
@@ -41,29 +80,126 @@ window#waybar {
     color: transparent;
 }
 
-#network,
-#pulseaudio,
-#battery,
-#clock,
+/* ── Centre ───────────────────────────────────────────────────────────── */
+
+#custom-timer,
 #custom-focusmate {
-    padding: 6px 6px;
+    padding: 0 10px;
 }
 
 #custom-timer {
-    color: #a6e3a1;
-    padding: 6px 6px;
-    min-width: 44px;
+    color: @green;
 }
 
 #custom-timer.ending {
-    color: #f38ba8;
+    color: @red;
     font-weight: 600;
 }
 
 #custom-focusmate {
-    color: #f38ba8;
+    color: @red;
 }
 
 #custom-focusmate.ending {
     font-weight: 600;
+}
+
+/* ── Right ────────────────────────────────────────────────────────────── */
+
+#tray {
+    padding: 0 10px;
+}
+
+#wireplumber,
+#wireplumber.source,
+#network {
+    font-size: 19px;
+    padding: 0 9px;
+}
+
+#wireplumber.source {
+    color: @pink;
+}
+
+#wireplumber {
+    color: @blue;
+}
+
+#wireplumber.muted {
+    color: @dim;
+}
+
+#network {
+    color: @blue;
+}
+
+#network.disconnected {
+    color: @dim;
+}
+
+#network.name {
+    font-size: 14px;
+    color: @blue;
+    padding: 0 8px 0 0;
+}
+
+#pulseaudio-slider {
+    padding: 0 4px 0 0;
+}
+
+#pulseaudio-slider slider {
+    min-height: 0;
+    min-width: 0;
+    background: transparent;
+    box-shadow: none;
+    border: none;
+}
+
+#pulseaudio-slider trough {
+    min-width: 80px;
+    min-height: 8px;
+    border-radius: 8px;
+    background: @trough;
+}
+
+#pulseaudio-slider highlight {
+    min-height: 8px;
+    border-radius: 8px;
+    background-image: linear-gradient(to right, #afcee0, #a1bdce, #77a5bf);
+}
+
+#custom-sep {
+    color: @sep;
+    font-size: 20px;
+    font-weight: bold;
+    padding: 0 6px;
+}
+
+#battery {
+    color: @green;
+    font-size: 21px;
+    padding: 0 9px;
+}
+
+#battery.charging {
+    color: @sand;
+}
+
+#battery.warning:not(.charging) {
+    color: @orange;
+}
+
+#battery.critical:not(.charging) {
+    color: @red;
+}
+
+#clock {
+    font-size: 19px;
+    padding: 0 4px 0 6px;
+}
+
+#clock.date {
+    color: @pink;
+    font-size: 15px;
+    padding: 0 6px;
 }

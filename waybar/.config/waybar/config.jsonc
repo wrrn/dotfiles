@@ -1,30 +1,48 @@
 {
     "layer": "top",
-    "position": "left",
-    "width": 56,
-    "spacing": 10,
+    "position": "top",
+    "height": 40,
+    "margin-top": 9,
+    "margin-left": 16,
+    "margin-right": 16,
+    "spacing": 0,
     "exclusive": true,
+    "reload_style_on_change": true,
 
     "modules-left": ["niri/workspaces"],
 
-    "modules-center": [],
+    "modules-center": ["custom/timer", "custom/focusmate"],
+
     "modules-right": [
-        "custom/timer",
-        "custom/focusmate",
         "tray",
-        "network",
         "wireplumber#source",
-        "wireplumber",
+        "group/volume",
+        "group/net",
+        "custom/sep",
         "battery",
-        "clock"
+        "custom/sep",
+        "group/clock"
     ],
+
+    // ── Left ────────────────────────────────────────────────────────────
+
+    "niri/workspaces": {
+        "format": "{icon}",
+        "format-icons": {
+            "focused": "\uf111",  // filled dot
+            "default": "\uf10c"   // ring
+        },
+        "disable-scroll": true
+    },
+
+    // ── Centre ──────────────────────────────────────────────────────────
 
     "custom/timer": {
         "exec": "~/.config/waybar/scripts/timer.py",
         "interval": 1,
         "return-type": "json",
         "hide-empty-text": true,
-        "format": "{}"
+        "format": "󰔛  {}"
     },
 
     "custom/focusmate": {
@@ -36,48 +54,113 @@
         "on-click": "~/.config/waybar/scripts/focusmate-open.py"
     },
 
+    // ── Right ───────────────────────────────────────────────────────────
+
     "tray": {
         "spacing": 7
     },
 
-    "niri/workspaces": {
-        "format": "{index}",
-        "disable-scroll": true
+    "wireplumber#source": {
+        "node-type": "Audio/Source",
+        "format": "󰍬",
+        "format-muted": "󰍭",
+        "tooltip-format": "Mic {volume}%",
+        "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
+        "scroll-step": 5
+    },
+
+    // Hover the speaker icon to slide out a volume slider.
+    "group/volume": {
+        "orientation": "inherit",
+        "drawer": {
+            "transition-duration": 350,
+            "transition-left-to-right": false
+        },
+        "modules": ["wireplumber", "pulseaudio/slider"]
+    },
+
+    "wireplumber": {
+        "format": "{icon}",
+        "format-muted": "󰝟",
+        "format-icons": ["󰕿", "󰖀", "󰕾"],
+        "tooltip-format": "Volume {volume}%",
+        "on-click": "helvum"
+    },
+
+    "pulseaudio/slider": {
+        "min": 0,
+        "max": 100,
+        "orientation": "horizontal"
+    },
+
+    // Hover the Wi-Fi icon to slide out the network name.
+    "group/net": {
+        "orientation": "inherit",
+        "drawer": {
+            "transition-duration": 350,
+            "transition-left-to-right": true
+        },
+        "modules": ["network", "network#name"]
     },
 
     "network": {
-        "format-wifi": "WiFi {signalStrength}%",
+        "format-wifi": "{icon}",
+        "format-ethernet": "󰈀",
+        "format-disconnected": "󰤭",
+        "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
+        "tooltip-format-wifi": "{essid} · {signalStrength}%",
+        "tooltip-format-ethernet": "Wired · {ifname}",
+        "tooltip-format-disconnected": "Offline"
+    },
+
+    "network#name": {
+        "format-wifi": "{essid}",
         "format-ethernet": "Wired",
         "format-disconnected": "Offline",
         "tooltip": false
     },
 
-    "wireplumber#source": {
-        "node-type": "Audio/Source",
-        "format": "󰍬 {volume}%",
-        "format-muted": "Muted 󰍭",
-        "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
-        "scroll-step": 5
+    "custom/sep": {
+        "format": "|",
+        "interval": "once",
+        "tooltip": false
     },
 
-    "wireplumber": {
-        "format": "{icon} {volume}%",
-        "format-muted": " Muted",
-        "on-click": "helvum",
-        "format-icons": [" ", " ", " "]
-    },
-
+    // Pie-slice glyphs stand in for eww's circular-progress ring.
     "battery": {
-        "format": "Bat {capacity}%",
-        "format-charging": "Chg {capacity}%",
+        "format": "{icon}",
+        "format-charging": "{icon}",
+        "format-icons": ["󰪞", "󰪟", "󰪠", "󰪡", "󰪢", "󰪣", "󰪤", "󰪥"],
+        "tooltip-format": "Battery {capacity}% · {timeTo}",
         "states": {
             "warning": 30,
             "critical": 15
         }
     },
 
+    // Hover the time to slide out the date; hover the date for a calendar.
+    "group/clock": {
+        "orientation": "inherit",
+        "drawer": {
+            "transition-duration": 350,
+            "transition-left-to-right": false
+        },
+        "modules": ["clock", "clock#date"]
+    },
+
     "clock": {
-        "format": "{:%H:%M}",
+        "format": "<b>{:%H</b> <span color='#575268'>:</span> %M}",
         "tooltip": false
+    },
+
+    "clock#date": {
+        "format": "{:%d/%m}",
+        "tooltip-format": "<tt>{calendar}</tt>",
+        "calendar": {
+            "mode": "month",
+            "format": {
+                "today": "<span color='#d7beda'><b>{}</b></span>"
+            }
+        }
     }
 }

@@ -168,6 +168,11 @@ tooltip label {
     background-image: linear-gradient(to right, #afcee0, #a1bdce, #77a5bf);
 }
 
+/* Mic slider: same shape, pink to match the mic icon. */
+#pulseaudio-slider.source highlight {
+    background-image: linear-gradient(to right, #e8d3ea, #d7beda, #b99bbd);
+}
+
 #custom-sep {
     color: @sep;
     font-size: 20px;

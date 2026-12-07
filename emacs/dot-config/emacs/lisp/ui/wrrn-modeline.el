@@ -62,9 +62,33 @@ they're cleared, so it never flashes and never fights other messages."
 
 ;; Modeline is only used to distinguish active window via color.
 ;; Hide it when there's only one window since there's nothing to distinguish.
+;; The colored bar spans only the text area, between the margins.
+(defface wrrn-mode-line-rule-active '((t)) "Mode-line bar of the selected window.")
+(defface wrrn-mode-line-rule-inactive '((t)) "Mode-line bar of other windows.")
+
+(defun wrrn--mode-line-rule-string ()
+  "A colored bar exactly as wide as the current window's text area.
+Runs while the mode line is drawn, when the selected window is the
+one whose mode line it is.  Measured in pixels so it follows the
+margins that `olivetti-mode' sets."
+  (let* ((win  (window-pixel-edges))
+         (body (window-body-pixel-edges))
+         (pad  (- (nth 0 body) (nth 0 win)))
+         (bar  (- (nth 2 body) (nth 0 body))))
+    (concat (propertize " " 'display `(space :width (,pad)))
+            (propertize " "
+                        'face (if (mode-line-window-selected-p)
+                                  'wrrn-mode-line-rule-active
+                                'wrrn-mode-line-rule-inactive)
+                        'display `(space :width (,bar))))))
+
+(defconst wrrn--mode-line-rule
+  '(:eval (wrrn--mode-line-rule-string))
+  "Mode line drawn only across the text area.")
+
 (defun wrrn--update-mode-line-visibility ()
   "Show mode-line only when frame has multiple windows."
-  (let ((fmt (if (> (count-windows) 1) " " nil)))
+  (let ((fmt (if (> (count-windows) 1) wrrn--mode-line-rule nil)))
     (dolist (win (window-list))
       (with-current-buffer (window-buffer win)
         (unless (eq mode-line-format fmt)
@@ -77,11 +101,12 @@ they're cleared, so it never flashes and never fights other messages."
   (let* ((border (face-attribute 'vertical-border :foreground nil t))
          (border (if (stringp border) border
                    (face-attribute 'mode-line-inactive :background nil t)))
-         (accent (face-attribute 'cursor :background nil t)))
-    (set-face-attribute 'mode-line nil
-                        :background accent :box nil :height 0.1)
-    (set-face-attribute 'mode-line-inactive nil
-                        :background border :box nil :height 0.1)))
+         (accent (face-attribute 'cursor :background nil t))
+         (bg (face-attribute 'default :background nil t)))
+    (set-face-attribute 'wrrn-mode-line-rule-active nil :background accent)
+    (set-face-attribute 'wrrn-mode-line-rule-inactive nil :background border)
+    (dolist (face '(mode-line mode-line-inactive))
+      (set-face-attribute face nil :background bg :box nil :height 0.1))))
 
 (wrrn--set-mode-line-faces)
 ;; Enabling a theme resets face attributes, reapply after each one

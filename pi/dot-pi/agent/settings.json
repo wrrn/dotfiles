@@ -36,7 +36,7 @@
   ],
   "theme": "dark",
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:@gotgenes/pi-subagents\",\"scope\":\"user\"}": "25.0.5",
+    "{\"source\":\"npm:@gotgenes/pi-subagents\",\"scope\":\"user\"}": "26.0.2",
     "{\"source\":\"npm:@gotgenes/pi-subagents-worktrees\",\"scope\":\"user\"}": "0.3.3"
   }
 }

@@ -57,7 +57,7 @@
     // ── Right ───────────────────────────────────────────────────────────
 
     "tray": {
-        "spacing": 7
+        "spacing": 15
     },
 
     // Hover the mic icon to slide out a mic level slider.
@@ -70,7 +70,6 @@
         "modules": ["wireplumber#source", "pulseaudio/slider#source"]
     },
 
-    // Needs Waybar 0.16.0+; older versions set the speaker volume instead.
     "pulseaudio/slider#source": {
         "target": "source",
         "min": 0,
@@ -87,7 +86,6 @@
         "scroll-step": 5
     },
 
-    // Hover the speaker icon to slide out a volume slider.
     "group/volume": {
         "orientation": "inherit",
         "drawer": {

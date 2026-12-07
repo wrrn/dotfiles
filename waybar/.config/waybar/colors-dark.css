@@ -1,0 +1,18 @@
+/* Dark palette, from saimoomedits/eww-widgets. */
+
+@define-color bg        #0f0f17;
+@define-color fg        #bfc9db;
+@define-color dim       #575268;
+@define-color sep       #3e424f;
+@define-color trough    #22242b;
+@define-color blue      #a1bdce;
+@define-color sand      #e4c9af;
+@define-color green     #afbea2;
+@define-color orange    #e0b089;
+@define-color pink      #d7beda;
+@define-color red       #f38ba8;
+
+@define-color vol-start #afcee0;
+@define-color vol-end   #77a5bf;
+@define-color mic-start #e8d3ea;
+@define-color mic-end   #b99bbd;

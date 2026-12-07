@@ -167,7 +167,8 @@
     },
 
     "clock": {
-        "format": "<b>{:%H</b> <span color='#575268'>:</span> %M}",
+        // Faded colon via alpha, so it follows the light/dark text colour.
+        "format": "<b>{:%H</b> <span alpha='40%%'>:</span> %M}",
         "tooltip": false
     },
 
@@ -177,7 +178,7 @@
         "calendar": {
             "mode": "month",
             "format": {
-                "today": "<span color='#d7beda'><b>{}</b></span>"
+                "today": "<b><u>{}</u></b>"
             }
         }
     }

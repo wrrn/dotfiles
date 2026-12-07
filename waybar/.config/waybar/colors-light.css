@@ -1,0 +1,20 @@
+/* Light palette, from Warm Burnout Light (felipefdl/warm-burnout), as in
+   ghostty/themes/warm-burnout-light. dim and trough are not in the theme;
+   they are tints between its background and foreground. */
+
+@define-color bg        #F5EDE0;  /* background */
+@define-color fg        #3a3630;  /* foreground */
+@define-color dim       #a39a8a;  /* derived: empty workspaces, muted */
+@define-color sep       #c0b8aa;  /* palette 7 */
+@define-color trough    #e6dccb;  /* derived: slider track */
+@define-color blue      #2060a0;  /* palette 4 */
+@define-color sand      #146858;  /* palette 6: battery charging */
+@define-color green     #2d6a14;  /* palette 2 */
+@define-color orange    #8a6000;  /* palette 3: battery warning */
+@define-color pink      #8a3090;  /* palette 5: mic, date */
+@define-color red       #b82820;  /* palette 1 */
+
+@define-color vol-start #2870b0;  /* palette 12 */
+@define-color vol-end   #2060a0;  /* palette 4 */
+@define-color mic-start #9a38a0;  /* palette 13 */
+@define-color mic-end   #8a3090;  /* palette 5 */

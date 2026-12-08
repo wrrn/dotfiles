@@ -21,6 +21,7 @@
              :mouse_follows_focus true
              ;; niri: preset-column-widths
              :preset_column_widths [ 0.33333 half-size 0.66667 ]
+             :window_resize_step 0.1
              :animation_speed 15
              ;; niri: center-focused-column "on-overflow". Paneru only has
              ;; always/never; never is the closer of the two.
@@ -139,18 +140,6 @@ column on that side; a lone window joins the neighbouring column."
             (let [target (if (= side :west) (ws:west id) (ws:east id))]
               (when target (ws:stack id target))))))))
 
-(fn change-width [delta]
-  "niri set-window-width \"+10%\" / \"-10%\"."
-  (fn [ws]
-    (let [id (ws:focused)
-          window (and id (ws:window id))
-          display (and id (ws:display_of id))]
-      (when (and window window.frame display (not window.floating))
-        (let [current (/ (+ window.frame.width (* 2 window-gap))
-                         (usable-width display))
-              ratio (math.max 0.1 (math.min 1.0 (+ current delta)))]
-          (ws:width id ratio))))))
-
 (fn previous-display [command]
   "Paneru only cycles displays forward; going back is next, n - 1 times."
   (fn [ws]
@@ -247,13 +236,15 @@ left edge, vertically centred, at its current size."
 (bind "alt - c" "window center")
 
 ;; Mod+Ctrl+Super+H/L → set-window-width -10% / +10%
-;; Mod+Ctrl+Super+J/K → set-window-height -10% / +10%
-;; Paneru can't set a height directly, so J/K step through the preset stack
-;; heights instead (stacked windows only).
-(bind "alt + ctrl + cmd - h" (change-width -0.1))
-(bind "alt + ctrl + cmd - l" (change-width 0.1))
-(bind "alt + ctrl + cmd - j" "window vertical shrink")
-(bind "alt + ctrl + cmd - k" "window vertical grow")
+;; Mod+Ctrl+Super+J/K → set-window-height -10% / +10% (stacked windows only)
+(bind "alt + ctrl + cmd - h" "window step shrink")
+(bind "alt + ctrl + cmd - l" "window step grow")
+(bind "alt + ctrl + cmd - j" "window vertical step shrink")
+(bind "alt + ctrl + cmd - k" "window vertical step grow")
+
+;; Overview & Tabs ───────────────────────────────────────────────────────────
+(bind "alt - o" "overview")
+(bind "alt - w" "window tabbeddisplay")
 
 ;; Floating ──────────────────────────────────────────────────────────────────
 ;; Mod+G      → switch-focus-between-floating-and-tiling

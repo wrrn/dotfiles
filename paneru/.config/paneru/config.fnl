@@ -244,7 +244,7 @@ left edge, vertically centred, at its current size."
 
 ;; Overview & Tabs ───────────────────────────────────────────────────────────
 (bind "alt - o" "overview")
-(bind "alt - w" "window tabbeddisplay")
+(bind "alt + shift + ctrl - t" "window tabbeddisplay")
 
 ;; Floating ──────────────────────────────────────────────────────────────────
 ;; Mod+G      → switch-focus-between-floating-and-tiling

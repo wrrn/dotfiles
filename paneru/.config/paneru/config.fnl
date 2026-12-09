@@ -22,7 +22,7 @@
              ;; niri: preset-column-widths
              :preset_column_widths [ 0.33333 half-size 0.66667 ]
              :window_resize_step 0.1
-             :animation_speed 15
+             :animation_speed 100000.0
              ;; niri: center-focused-column "on-overflow". Paneru only has
              ;; always/never; never is the closer of the two.
              :auto_center false
@@ -267,14 +267,63 @@ left edge, vertically centred, at its current size."
 (bind "shift + alt - l" "window swap last")
 (bind "shift + cmd - e" "window snap")
 
-;; ── Moonlight ───────────────────────────────────────────────────────────────
-;; Moonlight streams lona, which runs niri with the same bindings. While
-;; Moonlight is focused, let every Paneru chord through so niri gets it.
-;; Passthrough only covers keys: alt + scroll still slides Paneru's strip.
-(tset settings.windows :moonlight
-      {:title ".*"
-       :bundle_id "com.moonlight-stream.Moonlight"
-       :bindings_passthrough bound-chords})
+;; Toggle passthrough for the focused app on the fly. The toggled bundle IDs
+;; live in a temp file and are re-applied via Lua hot-reload (touching
+;; init.lua). Registered with paneru.bind directly so the toggle chord itself
+;; stays out of bound-chords and keeps working while passthrough is active.
+(local passthrough-file "/tmp/paneru-passthrough")
+(local init-lua (.. (or (os.getenv "XDG_CONFIG_HOME")
+                        (.. (os.getenv "HOME") "/.config"))
+                    "/paneru/init.lua"))
+
+(fn read-passthrough-bundles []
+  (let [bundles {}
+        f (io.open passthrough-file "r")]
+    (when f
+      (each [line (f:lines)]
+        (when (not= line "")
+          (tset bundles line true)))
+      (f:close))
+    bundles))
+
+(fn write-passthrough-bundles [bundles]
+  (let [f (assert (io.open passthrough-file "w"))]
+    (each [bundle (pairs bundles)]
+      (f:write bundle "\n"))
+    (f:close)))
+
+(local empty-bundle-sentinel "<no-bundle-id>")
+
+(fn bundle->key [bundle]
+  (if (= bundle "") empty-bundle-sentinel bundle))
+
+(fn key->bundle [key]
+  (if (= key empty-bundle-sentinel) "" key))
+
+(paneru.bind "alt + shift - g"
+             (fn [ws]
+               (let [id (ws:focused)
+                     win (and id (ws:window id))]
+                 (when win
+                   (let [key (bundle->key (or win.bundle_id ""))
+                         bundles (read-passthrough-bundles)
+                         now-on (not (. bundles key))]
+                     (tset bundles key (if now-on true nil))
+                     (write-passthrough-bundles bundles)
+                     (paneru.flash (.. "Passthrough "
+                                       (if now-on "ON" "OFF")
+                                       ": "
+                                       win.app_name))
+                     (paneru.exec "/usr/bin/touch" [init-lua]))))
+               nil))
+
+(var passthrough-idx 0)
+(each [key (pairs (read-passthrough-bundles))]
+  (set passthrough-idx (+ passthrough-idx 1))
+  (tset settings.windows (.. "dynamic_passthrough_" passthrough-idx)
+        {:title ".*"
+         :bundle_id (key->bundle key)
+         :bindings_passthrough bound-chords}))
 
 (paneru.setup settings)
 

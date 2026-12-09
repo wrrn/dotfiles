@@ -1,6 +1,6 @@
 {
-  "defaultModel": "claude-opus-5-5",
-  "defaultProvider": "claude-bridge",
+  "defaultModel": "gemini-4-neon",
+  "defaultProvider": "radius",
   "defaultThinkingLevel": "high",
   "enabledModels": [
     "claude-bridge/claude-opus-5-5",
@@ -22,7 +22,8 @@
     "radius/mistral-large-4",
     "radius/precise",
     "radius/balanced",
-    "radius/cheap"
+    "radius/cheap",
+    "radius/gemini-4-neon"
   ],
   "hideThinkingBlock": true,
   "lastChangelogVersion": "1.7.0",

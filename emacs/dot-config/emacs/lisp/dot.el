@@ -30,8 +30,8 @@
 ;; (require 'java-development)
 ;; (require 'scala-development)
 (require 'olivetti-config)
-(require 'markdown-reader)
 (require 'markdown)
+(require 'markdown-reader)
 (require 'tramp-config)
 (require 'term-config)
 (require 'herdr-config)
@@ -91,12 +91,6 @@
 (use-package wgrep
   :ensure t
   :init (require 'wgrep))
-
-(use-package markdown-mode
-  :ensure t
-  :mode "\\.md\\'"
-  :config (add-hook 'markdown-mode-hook 'auto-fill-mode))
-
 
 (use-package nginx-mode
   :ensure t
@@ -206,6 +200,11 @@
 ;; https://github.com/radian-software/apheleia
 (use-package apheleia
   :ensure t
+  :custom
+  ;; The default, `cancel', refuses to format TRAMP buffers.  Run the
+  ;; formatter on the remote host so it sees the remote project (e.g.
+  ;; goimports and go.mod).  Formatting there is synchronous.
+  (apheleia-remote-algorithm 'remote)
   :config
   (apheleia-global-mode +1))
 

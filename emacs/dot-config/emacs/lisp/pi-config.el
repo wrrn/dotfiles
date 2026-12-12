@@ -63,6 +63,114 @@
             (buffer-local-value 'pilish--activity-phase buf)
             (wrrn-pilish--where buf))))
 
+(defvar pilish-input-window-display)
+(declare-function pilish-split-input-window "pilish-ui")
+
+(defun wrrn-pilish--leaf-windows (node)
+  "Return all live leaf windows under window tree NODE."
+  (if (window-live-p node)
+      (list node)
+    (let ((child (window-child node))
+          (res nil))
+      (while child
+        (setq res (nconc res (wrrn-pilish--leaf-windows child)))
+        (setq child (window-next-sibling child)))
+      res)))
+
+(defun wrrn-pilish--common-ancestor (windows)
+  "Return the lowest window-tree ancestor containing all WINDOWS."
+  (let ((ancestors
+         (mapcar (lambda (w)
+                   (let ((chain nil))
+                     (while w
+                       (push w chain)
+                       (setq w (window-parent w)))
+                     chain))
+                 windows))
+        (lca nil))
+    (while (and (seq-every-p #'consp ancestors)
+                (let ((head (caar ancestors)))
+                  (seq-every-p (lambda (c) (eq (car c) head)) (cdr ancestors))))
+      (setq lca (caar ancestors))
+      (setq ancestors (mapcar #'cdr ancestors)))
+    lca))
+
+(defun wrrn-pilish--claim-column (win)
+  "Expand WIN to fill the entire vertical column it sits in.
+Replaces any other windows stacked above or below WIN in the same
+column while leaving neighboring columns visible.  Return the
+resulting live window."
+  (let ((parent (window-parent win)))
+    (cond
+     ;; Column-first tree: WIN sits inside a vertical combination (e.g.
+     ;; H(V(A, B), V(C, D)) or V(A, B)).  Delete sibling windows in that
+     ;; column so WIN expands to its full height.
+     ((and parent (window-combination-p parent))
+      (dolist (w (wrrn-pilish--leaf-windows parent))
+        (unless (eq w win)
+          (when (window-live-p w)
+            (delete-window w))))
+      win)
+     ;; Row-first grid (e.g. V(H(A, C), H(B, D))): WIN is in a horizontal
+     ;; row inside an ancestor vertical combination.  When WIN belongs to
+     ;; a full-height column on the left or right edge of that vertical
+     ;; combination, delete the column windows and re-split that edge so
+     ;; neighboring columns stay stacked beside it.
+     ((let ((vparent parent))
+        (while (and vparent (not (window-combination-p vparent)))
+          (setq vparent (window-parent vparent)))
+        (when vparent
+          (pcase-let* ((`(,left ,_top ,right ,_bot) (window-pixel-edges win))
+                       (`(,vleft ,vtop ,vright ,vbot) (window-pixel-edges vparent))
+                       (side (cond ((= left vleft) 'left)
+                                   ((= right vright) 'right)))
+                       (leaves (wrrn-pilish--leaf-windows vparent))
+                       (col-wins
+                        (and side
+                             (seq-filter
+                              (lambda (w)
+                                (pcase-let ((`(,wl ,_wt ,wr ,_wb) (window-pixel-edges w)))
+                                  (and (= wl left) (= wr right))))
+                              leaves)))
+                       (col-height
+                        (seq-reduce
+                         (lambda (acc w)
+                           (pcase-let ((`(,_l ,t1 ,_r ,b1) (window-pixel-edges w)))
+                             (+ acc (- b1 t1))))
+                         col-wins 0))
+                       (other-wins (seq-difference leaves col-wins #'eq)))
+            (when (and side
+                       (> (length col-wins) 1)
+                       other-wins
+                       (= col-height (- vbot vtop)))
+              (let ((col-width (- right left)))
+                (dolist (w col-wins)
+                  (when (window-live-p w)
+                    (delete-window w)))
+                (let ((remaining (wrrn-pilish--common-ancestor
+                                  (seq-filter #'window-live-p other-wins))))
+                  (split-window remaining (- col-width) side t))))))))
+     ;; WIN already spans its entire vertical column.
+     (t win))))
+
+(defun wrrn-pilish--open-in-column (name)
+  "Display pilish session NAME across the selected window's full vertical column."
+  (let* ((chat-buf (get-buffer name))
+         (input-buf (and (buffer-live-p chat-buf)
+                         (buffer-local-value 'pilish--input-buffer chat-buf))))
+    (if (not (and (buffer-live-p chat-buf) (buffer-live-p input-buf)))
+        (progn
+          (switch-to-buffer name)
+          (pilish))
+      (let ((target (wrrn-pilish--claim-column (selected-window))))
+        (select-window target)
+        (set-window-dedicated-p target nil)
+        (switch-to-buffer chat-buf)
+        (goto-char (point-max))
+        (unless (eq (bound-and-true-p pilish-input-window-display) 'hidden)
+          (when-let* ((input-win (pilish-split-input-window target input-buf)))
+            (select-window input-win)))))))
+
 (defvar wrrn-pilish-consult-source
   `(:name     "Agents"
               :narrow   ?a
@@ -71,10 +179,7 @@
               :history  buffer-name-history
               :items    ,(lambda () (mapcar #'buffer-name (wrrn-pilish--chat-buffers)))
               :annotate ,#'wrrn-pilish--annotate
-              ;; `pilish' from a chat buffer restores the input pane.
-              :action   ,(lambda (name)
-                           (switch-to-buffer name)
-                           (pilish)))
+              :action   ,#'wrrn-pilish--open-in-column)
   "Consult source listing pilish sessions.")
 
 (with-eval-after-load 'consult

@@ -4,7 +4,6 @@
 (require 'line-wrap "./ui/line-wrap.el")
 ;; (require 'moody-config "./ui/moody-config.el")
 (require 'wrrn-modeline "./ui/wrrn-modeline.el")
-(require 'margin "./ui/margin.el")
 
 ;; (use-package auto-dim-other-buffers
 ;;   :ensure t

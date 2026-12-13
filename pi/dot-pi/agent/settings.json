@@ -18,10 +18,11 @@
     "radius/kimi-k3.1-pro",
     "radius/gemini-4-carbon",
     "radius/gemini-4-hydrogen",
-    "radius/mistral-large-4"
+    "radius/mistral-large-4",
+    "radius/gemini-4-neon"
   ],
   "hideThinkingBlock": false,
-  "lastChangelogVersion": "1.7.0",
+  "lastChangelogVersion": "1.10.0",
   "packages": [
     "npm:@gotgenes/pi-subagents",
     "npm:@gotgenes/pi-subagents-worktrees",
@@ -33,7 +34,7 @@
   ],
   "theme": "dark",
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:@gotgenes/pi-subagents\",\"scope\":\"user\"}": "26.0.2",
+    "{\"source\":\"npm:@gotgenes/pi-subagents\",\"scope\":\"user\"}": "27.0.0",
     "{\"source\":\"npm:@gotgenes/pi-subagents-worktrees\",\"scope\":\"user\"}": "0.3.3"
   }
 }

@@ -232,7 +232,29 @@ left edge, vertically centred, at its current size."
 (bind "alt - r" "window resize")
 (bind "alt + shift - r" "window vertical grow")
 (bind "alt + ctrl - r" "window equalize")
-(bind "alt - f" "window fullwidth")
+(bind "alt - f" (fn [ws] (ws:width (ws:focused) 0.98)))
+;; (bind "alt + ctrl + cmd - c"
+;;       (fn [ws]
+;;         (let [on (not paneru.state.get :center_always)]
+;;           (paneru.state.set :center_always on)
+;;           (paneru.flash (if on "center: always" "center: off")))))
+
+;; (paneru.on :window_focused
+;;            (fn [event ws]
+;;              (when (paneru.state.get :center_always)
+;;                (paneru.run "window center"))))
+(bind "alt + shift - c"
+  (fn [ws]
+    (let [on (not (paneru.state.get :center_always))]
+      (paneru.state.set :center_always on)
+      (paneru.flash (if on "center: always" "center: off"))
+      nil)))
+
+(paneru.on :window_focused
+  (fn [event ws]
+    (when (paneru.state.get :center_always)
+      (paneru.run "window center"))))
+
 (bind "alt - c" "window center")
 
 ;; Mod+Ctrl+Super+H/L → set-window-width -10% / +10%

@@ -42,7 +42,6 @@
 (require 'meow-config)
 (require 'ui-config)
 (require 'vc-config)
-(require 'code-nav)
 (require '1password-config)
 (require 'verb-config)
 (require 'pr-review-config)
